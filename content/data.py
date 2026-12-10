@@ -787,4 +787,106 @@ PROJECTS = [
             ],
         },
     },
+    {
+        "slug": "izvilina",
+        "kind": "game",
+        "accent": "#a855f7",
+        "badge": "play",
+        "platforms": ["Browser", "Mobile"],
+        "engine": "JavaScript, HTML5, SVG",
+        "price": "free",
+        "languages": ["ru"],
+        "ru": {
+            "title": "Извилина",
+            "short_title": "Извилина",
+            "tagline": "12 коротких игр для тренировки памяти, внимания, счёта и логики. С маскотом Бунтиком — прямо в "
+                       "браузере.",
+            "seo_title": "Извилина — игры для тренировки мозга онлайн бесплатно",
+            "seo_description": "«Извилина» — 12 бесплатных мини-игр для тренировки памяти, внимания, счёта и логики: "
+                               "таблица Шульте, цвет и слово, фотопамять, весы, загадки. На телефоне и компьютере.",
+            "genre": "Тренажёр для мозга, сборник головоломок",
+            "status": "Вышла · бесплатно",
+            "description": [
+                "«Извилина» — тренажёр для мозга из двенадцати коротких игр. Каждая занимает пару минут и прокачивает "
+                "что-то своё: быстрый счёт и сравнение выражений, память на клетки, фигуры и маршруты, внимание в "
+                "таблице Шульте и тесте «цвет и слово», логику в числовых рядах, весах и загадках с подвохом.",
+                "Правилам учит маскот Бунтик — квадратный отличник в очках, с которым всегда крутится непоседа "
+                "Пиксель. При первом запуске игры он проводит тренировочный раунд: подсвечивает, куда нажимать, "
+                "хвалит за верные ответы и подсказывает, если что-то пошло не так.",
+                "Есть задание дня, награды, рекорды, серия дней и профиль с сильными сторонами. Время можно "
+                "поставить на паузу, а если свернуть игру, она остановится сама. «Извилина» одинаково удобна на "
+                "iPhone, Android и компьютере и ставится на экран «Домой» как приложение.",
+            ],
+            "features": [
+                "12 игр: счёт, память, внимание и логика — по три в каждой категории",
+                "Интерактивное обучение с маскотом Бунтиком",
+                "Задание дня, награды, рекорды и серия дней",
+                "Профиль с «картой» сильных сторон",
+                "Пауза и автопауза при сворачивании",
+                "Удобно на телефоне и компьютере, можно установить как приложение",
+                "Бесплатно, без регистрации и рекламы",
+            ],
+            "keywords": ["тренировка мозга", "игры для тренировки мозга", "тренажёр для мозга онлайн",
+                         "игры на память", "игры на внимание", "таблица Шульте онлайн", "логические игры онлайн",
+                         "головоломки бесплатно"],
+        },
+        "en": {
+            "title": "Izvilina",
+            "short_title": "Izvilina",
+            "tagline": "12 quick brain-training games for memory, attention, arithmetic and logic, with Buntik the "
+                       "mascot. Right in your browser.",
+            "seo_title": "Izvilina — free brain training games online",
+            "seo_description": "Izvilina is a set of 12 free brain-training mini-games: Schulte table, color-word "
+                                "test, photo memory, balance puzzles, riddles and more. Phone and desktop, in Russian.",
+            "genre": "Brain training, puzzle collection",
+            "status": "Released · free",
+            "description": [
+                "Izvilina (Russian for “brain fold”) is a brain trainer made of twelve short games. Each one takes a "
+                "couple of minutes and works on something different: mental arithmetic and comparing expressions, "
+                "memory for cells, shapes and routes, attention in a Schulte table and a color-word test, and logic "
+                "with number series, balance puzzles and trick riddles.",
+                "The rules are taught by Buntik, a square straight-A student in glasses, together with his restless "
+                "friend Pixel. The first time you open a game, Buntik runs a practice round: he highlights where to "
+                "tap, cheers for right answers and gives hints when something goes wrong.",
+                "There is a daily challenge, achievements, personal bests, a day streak and a profile that maps your "
+                "strengths. You can pause at any time, and the game pauses itself when you switch apps. It works "
+                "equally well on iPhone, Android and desktop and can be installed to the home screen.",
+            ],
+            "features": [
+                "12 games: arithmetic, memory, attention and logic, three in each",
+                "Interactive tutorials with Buntik the mascot",
+                "Daily challenge, achievements, personal bests and streaks",
+                "A profile that maps your strengths",
+                "Pause, plus auto-pause when you switch apps",
+                "Works on phones and desktop, installable as an app",
+                "Free, no sign-up, no ads",
+            ],
+            "keywords": ["brain training games", "free brain games online", "memory games", "attention games",
+                         "Schulte table online", "logic puzzles online", "brain teasers"],
+        },
+        "note": {
+            "ru": "Прогресс хранится только в вашем браузере — регистрация не нужна.",
+            "en": "The game is in Russian for now. Progress is stored only in your browser, no sign-up needed.",
+        },
+        "links": [
+            {"id": "play", "ru": "Играть в браузере", "en": "Play in your browser",
+             "url": "https://disordergamestudio.ru/izvilina/play/", "primary": True},
+        ],
+        "media": {
+            "cover": {"src": r"G:\D\Новая папка\DisorderGameStudio-site\assets-src\izvilina\cover.png"},
+            "hero": {"src": r"G:\D\Новая папка\DisorderGameStudio-site\assets-src\izvilina\hero.png"},
+            "shots": [
+                {"src": r"G:\D\Новая папка\DisorderGameStudio-site\assets-src\izvilina\shot-1-home.jpg", "portrait": True,
+                 "ru": "Главная: задание дня и Бунтик", "en": "Home screen: daily challenge and Buntik"},
+                {"src": r"G:\D\Новая папка\DisorderGameStudio-site\assets-src\izvilina\shot-3-tutorial.jpg", "portrait": True,
+                 "ru": "Бунтик учит играть в «Таблицу чисел»", "en": "Buntik teaches the Schulte table"},
+                {"src": r"G:\D\Новая папка\DisorderGameStudio-site\assets-src\izvilina\shot-2-stroop.jpg", "portrait": True,
+                 "ru": "«Цвет и слово»: смотри на цвет букв", "en": "Color-word test: tap the ink color"},
+                {"src": r"G:\D\Новая папка\DisorderGameStudio-site\assets-src\izvilina\shot-4-scales.jpg", "portrait": True,
+                 "ru": "«Весы»: узнай вес фигур", "en": "Balance puzzles: find each shape's weight"},
+                {"src": r"G:\D\Новая папка\DisorderGameStudio-site\assets-src\izvilina\shot-5-record.jpg", "portrait": True,
+                 "ru": "Новый рекорд!", "en": "A new personal best!"},
+            ],
+        },
+    },
 ]

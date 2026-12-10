@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Извилина — игры для тренировки мозга онлайн бесплатно</title>
+  <meta name="description" content="12 бесплатных мини-игр для тренировки памяти, внимания, счёта и логики. Играйте онлайн в браузере на телефоне и компьютере, без регистрации. Разработчик — Disorder Game Studio.">
+  <meta name="author" content="Disorder Game Studio">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://disordergamestudio.ru/izvilina/play/">
+
+  <!-- превью ссылки в Telegram, ВКонтакте и соцсетях -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Disorder Game Studio">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Извилина — игры для тренировки мозга">
+  <meta property="og:description" content="12 коротких игр для памяти, внимания, счёта и логики. Бесплатно, прямо в браузере. Маскот Бунтик научит правилам.">
+  <meta property="og:url" content="https://disordergamestudio.ru/izvilina/play/">
+  <meta property="og:image" content="https://disordergamestudio.ru/img/og/izvilina-ru.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Извилина — игры для тренировки мозга от Disorder Game Studio">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Извилина — игры для тренировки мозга">
+  <meta name="twitter:description" content="12 коротких игр для памяти, внимания, счёта и логики. Бесплатно, прямо в браузере.">
+  <meta name="twitter:image" content="https://disordergamestudio.ru/img/og/izvilina-ru.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": ["VideoGame", "WebApplication"],
+    "name": "Извилина",
+    "alternateName": "Izvilina",
+    "url": "https://disordergamestudio.ru/izvilina/play/",
+    "description": "12 бесплатных мини-игр для тренировки памяти, внимания, счёта и логики: быстрый счёт, таблица Шульте, цвет и слово, фотопамять, маршрут, весы, загадки и другие. С интерактивным обучением, наградами и заданием дня.",
+    "image": "https://disordergamestudio.ru/img/og/izvilina-ru.jpg",
+    "inLanguage": "ru",
+    "genre": ["Головоломка", "Тренажёр для мозга", "Обучающая игра"],
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Any",
+    "gamePlatform": "Web browser",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" },
+    "author": { "@type": "Organization", "name": "Disorder Game Studio", "url": "https://disordergamestudio.ru/" },
+    "publisher": { "@type": "Organization", "name": "Disorder Game Studio", "url": "https://disordergamestudio.ru/" }
+  }
+  </script>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f4ff">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- iPhone / iPad: запуск с экрана «Домой» как приложение -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Извилина">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <!-- Android / Chrome: установка приложения -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=19">
+  <script>
+    // заставку показываем один раз за сеанс
+    try { if (sessionStorage.getItem('izv.splash')) document.documentElement.classList.add('no-splash'); } catch (e) {}
+  </script>
+</head>
+<body>
+  <!-- общие градиенты для SVG -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gLogo" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8b5cf6"/><stop offset=".6" stop-color="#a855f7"/><stop offset="1" stop-color="#d946ef"/>
+      </linearGradient>
+      <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#d946ef"/>
+      </linearGradient>
+      <linearGradient id="gRadar" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8b5cf6" stop-opacity=".55"/><stop offset="1" stop-color="#d946ef" stop-opacity=".4"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- заставка студии и экран встречи -->
+  <div id="splash" class="splash" aria-label="Disorder Game Studio">
+    <div class="splash-bg">
+      <i class="fl f1"></i><i class="fl f2"></i><i class="fl f3"></i><i class="fl f4"></i><i class="fl f5"></i><i class="fl f6"></i>
+    </div>
+    <div class="studio">
+      <div class="studio-mark" id="studioMark"></div>
+      <div class="studio-name"><span>D</span><span>I</span><span>S</span><span>O</span><span>R</span><span>D</span><span>E</span><span>R</span></div>
+      <div class="studio-sub">GAME STUDIO</div>
+      <div class="studio-presents">представляет</div>
+    </div>
+    <div class="welcome">
+      <div class="welcome-hero">
+        <div class="welcome-say" id="welcomeSay">Привет! Я Бунтик</div>
+        <div class="welcome-mascot" id="welcomeMascot"></div>
+      </div>
+      <h1 class="welcome-title">Извилина</h1>
+      <p class="welcome-text" id="welcomeText">Двенадцать коротких игр для памяти, внимания, счёта и логики. Пара минут в день — и голова работает яснее.</p>
+      <button class="btn white big" id="enterBtn" type="button">Начать</button>
+      <div class="welcome-credit"><small>Разработчик</small>Disorder Game Studio</div>
+    </div>
+    <div class="splash-hint">Коснитесь, чтобы пропустить</div>
+  </div>
+
+  <!-- верхняя панель -->
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand tap-soft" href="#/" id="brand"></a>
+      <nav class="topnav" aria-label="Разделы">
+        <a href="#/" data-nav="home" class="tap-soft"><span data-ic="grid"></span>Игры</a>
+        <a href="#/awards" data-nav="awards" class="tap-soft"><span data-ic="award"></span>Награды</a>
+        <a href="#/profile" data-nav="profile" class="tap-soft"><span data-ic="user"></span>Профиль</a>
+      </nav>
+      <div class="topbar-right">
+        <button class="icon-btn tap" id="soundBtn" type="button" aria-label="Звук"></button>
+        <a class="avatar tap" href="#/profile" id="hdrRing" aria-label="Профиль"></a>
+      </div>
+    </div>
+    <div class="garland" id="garland" aria-hidden="true"></div>
+  </header>
+
+  <main class="wrap" id="app">
+    <!-- Этот текст видят поисковики и браузеры без JavaScript; приложение заменяет его при запуске -->
+    <section class="view seo-fallback">
+      <header class="page-head">
+        <div class="eyebrow">Тренажёр для мозга</div>
+        <h1 class="large-title">Извилина — игры для тренировки мозга</h1>
+      </header>
+      <p>«Извилина» — 12 коротких бесплатных игр для памяти, внимания, счёта и логики. Играйте онлайн прямо в браузере на телефоне или компьютере, без регистрации и установки. Каждый день — новое задание, а маскот Бунтик объясняет правила в интерактивном обучении.</p>
+      <h2>Игры</h2>
+      <ul>
+        <li><b>Быстрый счёт</b> — примеры на время, сложность растёт с каждым ответом.</li>
+        <li><b>Собери число</b> — получите число-цель из данных чисел с помощью + − × ÷.</li>
+        <li><b>Что больше?</b> — сравните два выражения быстрее, чем посчитаете.</li>
+        <li><b>Фотопамять</b> — запомните, какие клетки вспыхнули, и повторите.</li>
+        <li><b>Кто пропал?</b> — запомните цветные фигуры и найдите исчезнувшую.</li>
+        <li><b>Маршрут</b> — повторите путь Пикселя по клеткам в том же порядке.</li>
+        <li><b>Цвет и слово</b> — выбирайте цвет букв, а не написанное слово (эффект Струпа).</li>
+        <li><b>Таблица чисел</b> — найдите числа от 1 до 25 по порядку (таблица Шульте).</li>
+        <li><b>Найди лишнее</b> — одна плитка отличается символом или оттенком.</li>
+        <li><b>Продолжи ряд</b> — найдите закономерность в числовом ряду.</li>
+        <li><b>Загадки</b> — 30 логических задач с подвохом и объяснениями.</li>
+        <li><b>Весы</b> — узнайте вес фигур по уравновешенным весам.</li>
+      </ul>
+      <h2>Почему это удобно</h2>
+      <p>Каждая игра занимает пару минут. Есть пауза, награды, рекорды, серия дней и профиль с сильными сторонами. Сайт работает на iPhone, Android и компьютере, его можно установить на экран «Домой».</p>
+      <p>Разработчик — <a href="https://disordergamestudio.ru/">Disorder Game Studio</a>.</p>
+      <noscript><p><b>Для игры включите JavaScript в браузере.</b></p></noscript>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <span>Извилина · Разработчик: Disorder Game Studio</span>
+    <span>Прогресс хранится только на этом устройстве</span>
+  </footer>
+
+  <!-- нижняя панель вкладок (телефоны) -->
+  <nav class="tabbar" aria-label="Разделы">
+    <a href="#/" data-nav="home"><span class="tab-ic" data-ic="grid"></span><span class="tab-lb">Игры</span></a>
+    <a href="#/awards" data-nav="awards"><span class="tab-ic" data-ic="award"></span><span class="tab-lb">Награды</span></a>
+    <a href="#/profile" data-nav="profile"><span class="tab-ic" data-ic="user"></span><span class="tab-lb">Профиль</span></a>
+  </nav>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="js/core.js?v=19"></script>
+  <script src="js/icons.js?v=19"></script>
+  <script src="js/ui.js?v=19"></script>
+  <script src="js/mascot.js?v=19"></script>
+  <script src="js/coach.js?v=19"></script>
+  <script src="js/games/count.js?v=19"></script>
+  <script src="js/games/memory.js?v=19"></script>
+  <script src="js/games/attention.js?v=19"></script>
+  <script src="js/games/logic.js?v=19"></script>
+  <script src="js/app.js?v=19"></script>
+</body>
+</html>

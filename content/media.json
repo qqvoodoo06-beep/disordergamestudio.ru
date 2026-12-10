@@ -964,6 +964,141 @@
      "h": 630
     }
    }
+  },
+  "izvilina": {
+   "cover": {
+    "ru": [
+     {
+      "src": "img/izvilina/cover-f21559-480.webp",
+      "w": 480,
+      "h": 381
+     },
+     {
+      "src": "img/izvilina/cover-f21559-960.webp",
+      "w": 960,
+      "h": 762
+     }
+    ],
+    "en": [
+     {
+      "src": "img/izvilina/cover-f21559-480.webp",
+      "w": 480,
+      "h": 381
+     },
+     {
+      "src": "img/izvilina/cover-f21559-960.webp",
+      "w": 960,
+      "h": 762
+     }
+    ]
+   },
+   "hero": [
+    {
+     "src": "img/izvilina/hero-41ed0c-960.webp",
+     "w": 960,
+     "h": 540
+    },
+    {
+     "src": "img/izvilina/hero-41ed0c-1920.webp",
+     "w": 1920,
+     "h": 1080
+    }
+   ],
+   "shots": [
+    {
+     "thumb": {
+      "src": "img/izvilina/shot-1-1d81d6-640.webp",
+      "w": 360,
+      "h": 780
+     },
+     "full": {
+      "src": "img/izvilina/shot-1-1d81d6-1600.webp",
+      "w": 750,
+      "h": 1624
+     },
+     "ru": "Главная: задание дня и Бунтик",
+     "en": "Home screen: daily challenge and Buntik",
+     "lang": null,
+     "portrait": true
+    },
+    {
+     "thumb": {
+      "src": "img/izvilina/shot-2-39890b-640.webp",
+      "w": 360,
+      "h": 780
+     },
+     "full": {
+      "src": "img/izvilina/shot-2-39890b-1600.webp",
+      "w": 375,
+      "h": 812
+     },
+     "ru": "Бунтик учит играть в «Таблицу чисел»",
+     "en": "Buntik teaches the Schulte table",
+     "lang": null,
+     "portrait": true
+    },
+    {
+     "thumb": {
+      "src": "img/izvilina/shot-3-de5196-640.webp",
+      "w": 360,
+      "h": 780
+     },
+     "full": {
+      "src": "img/izvilina/shot-3-de5196-1600.webp",
+      "w": 375,
+      "h": 812
+     },
+     "ru": "«Цвет и слово»: смотри на цвет букв",
+     "en": "Color-word test: tap the ink color",
+     "lang": null,
+     "portrait": true
+    },
+    {
+     "thumb": {
+      "src": "img/izvilina/shot-4-f4e881-640.webp",
+      "w": 360,
+      "h": 780
+     },
+     "full": {
+      "src": "img/izvilina/shot-4-f4e881-1600.webp",
+      "w": 375,
+      "h": 812
+     },
+     "ru": "«Весы»: узнай вес фигур",
+     "en": "Balance puzzles: find each shape's weight",
+     "lang": null,
+     "portrait": true
+    },
+    {
+     "thumb": {
+      "src": "img/izvilina/shot-5-8b6818-640.webp",
+      "w": 360,
+      "h": 780
+     },
+     "full": {
+      "src": "img/izvilina/shot-5-8b6818-1600.webp",
+      "w": 375,
+      "h": 812
+     },
+     "ru": "Новый рекорд!",
+     "en": "A new personal best!",
+     "lang": null,
+     "portrait": true
+    }
+   ],
+   "video": null,
+   "og": {
+    "ru": {
+     "src": "img/og/izvilina-ru.jpg",
+     "w": 1200,
+     "h": 630
+    },
+    "en": {
+     "src": "img/og/izvilina-en.jpg",
+     "w": 1200,
+     "h": 630
+    }
+   }
   }
  },
  "og": {
