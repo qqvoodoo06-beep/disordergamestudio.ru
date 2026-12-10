@@ -25,6 +25,14 @@ MEDIA = json.loads((ROOT / "content" / "media.json").read_text(encoding="utf-8")
 SITE = data.SITE_URL.rstrip("/")
 STUDIO = data.STUDIO
 TODAY = date.today().isoformat()
+
+
+def video_datetime(day: str) -> str:
+    """uploadDate для VideoObject: Google просит дату со временем и часовым поясом (ISO 8601).
+    Если в data.py указан только день («2026-09-09»), ставим полдень по Москве."""
+    return day if "T" in day else f"{day}T12:00:00+03:00"
+
+
 LANGS = ("ru", "en")
 LOCALE = {"ru": "ru_RU", "en": "en_US"}
 
@@ -413,7 +421,7 @@ def project_ld(project: dict, lang: str, here: str) -> list[dict]:
         v = media["video"]
         base["trailer"] = {"@type": "VideoObject", "name": v[lang], "description": text["tagline"],
                            "thumbnailUrl": url(v["poster"]), "contentUrl": url(v["src"]),
-                           "uploadDate": project["media"]["video"].get("upload_date", TODAY)}
+                           "uploadDate": video_datetime(project["media"]["video"].get("upload_date", TODAY))}
         if v.get("duration"):
             base["trailer"]["duration"] = f"PT{round(v['duration'])}S"
     crumbs = {"@type": "BreadcrumbList", "itemListElement": [
