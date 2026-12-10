@@ -43,6 +43,37 @@
     setTimeout(hide, opts.ms || 3400);
   }
 
+  // ---------- окно-вопрос (вместо системного confirm) ----------
+  function dialog({ title, text, ok = 'Да', cancel = 'Отмена', icon = '', danger = false }) {
+    return new Promise(resolve => {
+      const wrap = document.createElement('div');
+      wrap.className = 'dlg-wrap';
+      wrap.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+        ${icon ? `<div class="dlg-ic">${icon}</div>` : ''}
+        <h2 id="dlgTitle">${title}</h2>
+        ${text ? `<p>${text}</p>` : ''}
+        <div class="dlg-actions">
+          <button class="btn ${danger ? 'danger' : 'primary'}" type="button" data-r="1">${ok}</button>
+          ${cancel ? `<button class="btn ghost" type="button" data-r="0">${cancel}</button>` : ''}
+        </div></div>`;
+      document.body.appendChild(wrap);
+      const close = r => {
+        wrap.classList.add('out');
+        document.removeEventListener('keydown', onKey);
+        setTimeout(() => wrap.remove(), 220);
+        resolve(r);
+      };
+      const onKey = e => { if (e.key === 'Escape') close(false); };
+      document.addEventListener('keydown', onKey);
+      wrap.addEventListener('click', e => {
+        const b = e.target.closest('[data-r]');
+        if (b) close(b.dataset.r === '1');
+        else if (e.target === wrap) close(false);
+      });
+      setTimeout(() => { const b = wrap.querySelector('[data-r="1"]'); if (b) b.focus({ preventScroll: true }); }, 60);
+    });
+  }
+
   // ---------- конфетти ----------
   function confetti(n = 80) {
     if (reduceMotion) return;
@@ -228,5 +259,5 @@
     location.reload();
   }
 
-  B.ui = { toast, confetti, countUp, runSplash, replaySplash, setThemeColor, setFestive, reduceMotion };
+  B.ui = { toast, dialog, confetti, countUp, runSplash, replaySplash, setThemeColor, setFestive, reduceMotion };
 })();

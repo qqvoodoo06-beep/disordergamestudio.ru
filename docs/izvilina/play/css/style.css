@@ -1207,3 +1207,64 @@ body.playing #snowLayer { display: none; }
 .seo-fallback h2 { font-family: var(--display); font-size: 1.2rem; margin: 22px 0 8px; }
 .seo-fallback ul { padding-left: 20px; }
 .seo-fallback a { color: var(--violet); font-weight: 650; }
+
+/* =========================================================
+   СИНХРОНИЗАЦИЯ И ДИАЛОГИ
+   ========================================================= */
+.sync-panel { grid-column: 1 / -1; }
+.sync-panel h3, .settings h3 { display: flex; align-items: center; gap: 8px; }
+.sync-panel h3 .ic { color: var(--violet); width: 22px; height: 22px; }
+.sync-lead { color: var(--text-2); line-height: 1.55; margin-bottom: 16px; max-width: 640px; }
+.sync-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sync-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: flex-start; }
+.sync-form[hidden] { display: none; }
+.sync-input {
+  flex: 1 1 240px; min-height: var(--tap); padding: 10px 16px; border: 0; border-radius: 14px;
+  background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--line-2); color: var(--text);
+  font-family: var(--display); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.sync-input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--purple), 0 0 0 4px rgba(168, 85, 247, 0.15); }
+.sync-error { flex-basis: 100%; color: #be123c; font-size: 0.9rem; margin: 0; }
+.sync-on { display: flex; gap: 22px; align-items: flex-start; }
+.sync-qr { flex: none; width: 188px; height: 188px; padding: 8px; border-radius: 22px; background: #fff; box-shadow: var(--shadow-1), inset 0 0 0 1px var(--line); }
+.sync-qr svg { display: block; width: 100%; height: 100%; border-radius: 12px; }
+.sync-info { flex: 1; min-width: 0; display: grid; gap: 10px; justify-items: start; }
+.sync-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
+.sync-code {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--violet-soft); color: var(--violet); font-family: var(--display); font-weight: 700; font-size: 1.15rem; letter-spacing: 0.05em;
+}
+.sync-code .ic { width: 18px; height: 18px; }
+.sync-hint { color: var(--text-2); font-size: 0.9rem; line-height: 1.5; margin: 0; max-width: 560px; }
+.sync-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: var(--text-2); }
+.sync-status .ic { width: 16px; height: 16px; }
+.sync-status.ok { color: #047857; }
+.sync-status.err { color: #be123c; }
+.sync-status.busy .ic { animation: spin 1s linear infinite; }
+.sync-off { border: 0; background: none; padding: 4px 0; color: var(--text-3); font-size: 0.85rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.sync-off:hover { color: var(--bad); }
+.btn.danger { color: #fff; background: linear-gradient(135deg, #f43f5e, #e11d48); box-shadow: 0 8px 22px rgba(244, 63, 94, 0.35); }
+
+.dlg-wrap {
+  position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 20px;
+  background: rgba(28, 18, 54, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn 0.2s ease-out; transition: opacity 0.2s;
+}
+.dlg-wrap.out { opacity: 0; }
+.dlg {
+  width: min(420px, 100%); padding: 26px 24px 22px; border-radius: 28px; text-align: center;
+  background: var(--surface); box-shadow: var(--shadow-3); animation: resultIn 0.4s var(--spring) both;
+}
+.dlg-ic { width: 56px; height: 56px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 18px; background: var(--grad); color: #fff; box-shadow: var(--shadow-violet); }
+.dlg-ic .ic { width: 28px; height: 28px; }
+.dlg h2 { font-family: var(--display); font-weight: 700; font-size: 1.3rem; margin-bottom: 8px; }
+.dlg p { color: var(--text-2); line-height: 1.55; margin-bottom: 18px; }
+.dlg-actions { display: grid; gap: 10px; }
+.dlg-actions .btn { width: 100%; }
+
+@media (max-width: 759px) {
+  .sync-on { flex-direction: column; align-items: center; text-align: center; }
+  .sync-info { justify-items: center; }
+  .sync-actions { justify-content: center; }
+  .sync-qr { width: 200px; height: 200px; }
+}

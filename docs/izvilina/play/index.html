@@ -64,10 +64,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/style.css?v=22">
   <script>
     // заставку показываем один раз за сеанс
     try { if (sessionStorage.getItem('izv.splash')) document.documentElement.classList.add('no-splash'); } catch (e) {}
+    // Telegram: SDK мини-приложения подключаем, только если игру открыли из Telegram
+    (function () {
+      var tg = /tgWebApp/.test(location.hash + location.search);
+      try { tg = tg || !!sessionStorage.getItem('__telegram__initParams'); } catch (e) {}
+      if (tg) document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
+    })();
   </script>
 </head>
 <body>
@@ -159,7 +165,7 @@
 
   <footer class="wrap foot">
     <span>Извилина · Разработчик: Disorder Game Studio</span>
-    <span>Прогресс хранится только на этом устройстве</span>
+    <span>Прогресс можно синхронизировать: Профиль → Синхронизация</span>
   </footer>
 
   <!-- нижняя панель вкладок (телефоны) -->
@@ -171,15 +177,17 @@
 
   <div id="toasts" aria-live="polite"></div>
 
-  <script src="js/core.js?v=19"></script>
-  <script src="js/icons.js?v=19"></script>
-  <script src="js/ui.js?v=19"></script>
-  <script src="js/mascot.js?v=19"></script>
-  <script src="js/coach.js?v=19"></script>
-  <script src="js/games/count.js?v=19"></script>
-  <script src="js/games/memory.js?v=19"></script>
-  <script src="js/games/attention.js?v=19"></script>
-  <script src="js/games/logic.js?v=19"></script>
-  <script src="js/app.js?v=19"></script>
+  <script src="js/core.js?v=22"></script>
+  <script src="js/icons.js?v=22"></script>
+  <script src="js/ui.js?v=22"></script>
+  <script src="js/mascot.js?v=22"></script>
+  <script src="js/coach.js?v=22"></script>
+  <script src="js/vendor/qrcode.js?v=22"></script>
+  <script src="js/sync.js?v=22"></script>
+  <script src="js/games/count.js?v=22"></script>
+  <script src="js/games/memory.js?v=22"></script>
+  <script src="js/games/attention.js?v=22"></script>
+  <script src="js/games/logic.js?v=22"></script>
+  <script src="js/app.js?v=22"></script>
 </body>
 </html>

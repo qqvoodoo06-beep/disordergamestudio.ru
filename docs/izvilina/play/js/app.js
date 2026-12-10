@@ -804,6 +804,7 @@
               }).join('')}
             </div>
           </div>
+          <div class="panel sync-panel" id="syncPanel"></div>
           <div class="panel settings">
             <h3>Настройки</h3>
             <label class="row">${I('sound')}<span>Звуки</span><input type="checkbox" class="switch" data-set="sound" ${s.sound ? 'checked' : ''}></label>
@@ -835,14 +836,187 @@
       });
     });
     view.querySelector('[data-act=splash]').onclick = () => UI.replaySplash();
-    view.querySelector('[data-act=reset]').onclick = () => {
-      if (confirm('Сбросить весь прогресс? Уровень, рекорды и награды будут удалены.')) {
-        B.reset();
-        renderChrome('profile');
-        renderProfile();
-        UI.toast(`<span class="t-ic">${I('refresh')}</span><div><b>Прогресс сброшен</b><span>Начинаем с чистого листа</span></div>`);
-      }
+    view.querySelector('[data-act=reset]').onclick = async () => {
+      const synced = !!B.sync.status().code;
+      const yes = await UI.dialog({
+        icon: I('refresh'), title: 'Сбросить прогресс?', danger: true, ok: 'Сбросить',
+        text: 'Уровень, рекорды и награды на этом устройстве будут удалены.' +
+          (synced ? ' Синхронизация на этом устройстве отключится, чтобы прогресс не вернулся из облака. На других устройствах он останется.' : ''),
+      });
+      if (!yes) return;
+      if (synced) await B.sync.disable();
+      B.reset();
+      renderChrome('profile');
+      renderProfile();
+      UI.toast(`<span class="t-ic">${I('refresh')}</span><div><b>Прогресс сброшен</b><span>Начинаем с чистого листа</span></div>`);
     };
+    mountSyncPanel(view.querySelector('#syncPanel'));
+  }
+
+  // ---------- синхронизация между устройствами ----------
+  function ago(ts) {
+    const s = Math.round((Date.now() - ts) / 1000);
+    if (s < 60) return 'только что';
+    if (s < 3600) return `${Math.floor(s / 60)} мин назад`;
+    if (s < 86400) return `${Math.floor(s / 3600)} ч назад`;
+    return new Date(ts).toLocaleDateString('ru-RU');
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+  }
+
+  const SYNC_ERRORS = {
+    bad_code: 'Код должен состоять из 16 букв и цифр.',
+    not_found: 'Такой код не найден. Проверь его на другом устройстве.',
+    offline: 'Нет связи с облаком. Попробуй чуть позже.',
+    no_cloud: 'Облако пока не подключено.',
+  };
+
+  function mountSyncPanel(el) {
+    if (!el) return;
+    let lastCode = null;
+
+    function statusLine() {
+      const s = el.querySelector('[data-status]');
+      if (!s) return;
+      const st = B.sync.status();
+      s.className = 'sync-status ' + (st.busy ? 'busy' : st.err ? 'err' : 'ok');
+      s.innerHTML = (st.busy ? I('refresh') + 'Синхронизация…'
+        : st.err ? I('x') + 'Нет связи с облаком — прогресс сохранён на устройстве, попробуем позже'
+          : st.at ? I('check') + 'Синхронизировано ' + ago(st.at) : 'Ещё не синхронизировано');
+    }
+
+    function draw() {
+      const st = B.sync.status();
+      lastCode = st.code;
+      const head = `<h3>${I('cloud')}Синхронизация</h3>`;
+      const tgNote = st.inTG ? `<div class="note">${I('send')}<div><b>Ты играешь в Telegram</b><span>Прогресс сохраняется в твоём аккаунте Telegram и общий на всех твоих устройствах.</span></div></div>` : '';
+      if (!st.api) {
+        el.innerHTML = head + (tgNote || '<p class="sync-lead">Скоро здесь появится общий прогресс на телефоне, компьютере и в Telegram.</p>');
+        return;
+      }
+      if (!st.code) {
+        el.innerHTML = `${head}${tgNote}
+          <p class="sync-lead">Играй на телефоне, компьютере${st.inTG ? '' : ' и в Telegram'} с общим прогрессом. Без регистрации и почты — по секретному коду.</p>
+          <div class="sync-actions">
+            <button class="btn primary" type="button" data-s="enable">${I('cloud')}Включить синхронизацию</button>
+            <button class="btn ghost" type="button" data-s="have">У меня уже есть код</button>
+          </div>
+          <form class="sync-form" hidden>
+            <input class="sync-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+              placeholder="ABCD-EFGH-JKLM-NPQR" maxlength="24" aria-label="Код синхронизации">
+            <button class="btn primary" type="submit">Подключить</button>
+            <p class="sync-error" role="alert" hidden></p>
+          </form>`;
+        return;
+      }
+      el.innerHTML = `${head}${tgNote}
+        <div class="sync-on">
+          <div class="sync-qr" aria-label="QR-код для подключения другого устройства">${B.sync.qrSvg(st.link)}</div>
+          <div class="sync-info">
+            <div class="sync-label">Твой код синхронизации</div>
+            <button class="sync-code tap-soft" type="button" data-s="copycode" title="Скопировать код">${B.sync.prettyCode(st.code)}${I('copy')}</button>
+            <p class="sync-hint">Наведи камеру телефона на QR-код или открой ссылку на другом устройстве — прогресс станет общим. Не показывай код посторонним: по нему открывается твой прогресс.</p>
+            <div class="sync-actions">
+              <button class="btn soft small" type="button" data-s="copylink">${I('copy')}Скопировать ссылку</button>
+              <button class="btn ghost small" type="button" data-s="now">${I('refresh')}Синхронизировать</button>
+              ${st.botLink ? `<a class="btn ghost small" href="${st.botLink}" target="_blank" rel="noopener">${I('send')}Открыть в Telegram</a>` : ''}
+            </div>
+            <div class="sync-status" data-status aria-live="polite"></div>
+            <button class="sync-off" type="button" data-s="off">Отключить на этом устройстве</button>
+          </div>
+        </div>`;
+      statusLine();
+    }
+
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('[data-s]');
+      if (!b) return;
+      const st = B.sync.status();
+      if (b.dataset.s === 'enable') {
+        b.disabled = true;
+        const r = await B.sync.enable();
+        draw();
+        UI.toast(r.ok
+          ? `<span class="t-ic">${I('cloud')}</span><div><b>Синхронизация включена</b><span>Теперь подключи второе устройство по QR-коду</span></div>`
+          : `<span class="t-ic">${I('cloud')}</span><div><b>Код создан</b><span>Облако пока недоступно — синхронизируем, как появится связь</span></div>`);
+      } else if (b.dataset.s === 'have') {
+        const form = el.querySelector('.sync-form');
+        form.hidden = !form.hidden;
+        if (!form.hidden) form.querySelector('input').focus();
+      } else if (b.dataset.s === 'copycode' || b.dataset.s === 'copylink') {
+        const ok = await copyText(b.dataset.s === 'copycode' ? B.sync.prettyCode(st.code) : st.link);
+        UI.toast(`<span class="t-ic">${I('copy')}</span><div><b>${ok ? 'Скопировано' : 'Не удалось скопировать'}</b><span>${ok ? (b.dataset.s === 'copycode' ? 'Код в буфере обмена' : 'Отправь ссылку себе на другое устройство') : 'Выдели и скопируй вручную'}</span></div>`);
+      } else if (b.dataset.s === 'now') {
+        await B.sync.syncNow();
+      } else if (b.dataset.s === 'off') {
+        const yes = await UI.dialog({
+          icon: I('cloud'), title: 'Отключить синхронизацию?', ok: 'Отключить',
+          text: 'Это устройство перестанет обмениваться прогрессом с облаком. Твой прогресс останется здесь и на других устройствах.',
+        });
+        if (yes) { await B.sync.disable(); draw(); }
+      }
+    });
+
+    el.addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.target;
+      const input = form.querySelector('input');
+      const err = form.querySelector('.sync-error');
+      const btn = form.querySelector('button');
+      err.hidden = true;
+      btn.disabled = true;
+      const r = await B.sync.link(input.value);
+      btn.disabled = false;
+      if (r.ok) {
+        UI.toast(`<span class="t-ic">${I('cloud')}</span><div><b>Устройство подключено</b><span>Прогресс объединён с облаком</span></div>`);
+        renderProfile();
+      } else {
+        err.textContent = SYNC_ERRORS[r.error] || SYNC_ERRORS.offline;
+        err.hidden = false;
+        if (r.error === 'offline' && B.sync.status().code) draw();
+      }
+    });
+    el.addEventListener('input', e => {
+      if (!e.target.matches('.sync-input')) return;
+      const raw = B.sync.cleanCode(e.target.value).slice(0, 16);
+      e.target.value = B.sync.prettyCode(raw);
+      const err = el.querySelector('.sync-error');
+      if (err) err.hidden = true;
+    });
+
+    const off = B.sync.onChange(() => {
+      if (!el.isConnected) { off(); return; }
+      if (B.sync.status().code !== lastCode) draw(); else statusLine();
+    });
+    draw();
+  }
+
+  async function offerLink(code) {
+    const st = B.sync.status();
+    const yes = await UI.dialog({
+      icon: I('cloud'), title: 'Подключить общий прогресс?', ok: 'Подключить', cancel: 'Не сейчас',
+      text: `Это устройство подключится к прогрессу по коду <b>${B.sync.prettyCode(code)}</b>. ` +
+        (st.code ? 'Сейчас оно синхронизируется по другому коду — переключимся на новый. ' : '') +
+        'Твой текущий прогресс не пропадёт — он объединится с облачным.',
+    });
+    if (!yes) return;
+    const r = await B.sync.link(code);
+    UI.toast(r.ok
+      ? `<span class="t-ic">${I('cloud')}</span><div><b>Готово!</b><span>Прогресс объединён — играй на любом устройстве</span></div>`
+      : `<span class="t-ic">${I('x')}</span><div><b>Не получилось</b><span>${SYNC_ERRORS[r.error] || SYNC_ERRORS.offline}</span></div>`);
   }
 
   // ---------- запуск ----------
@@ -858,4 +1032,24 @@
   window.addEventListener('hashchange', route);
   route();
   UI.runSplash();
+
+  // прогресс пришёл с другого устройства — обновляем экран (но не посреди игры и не на экране результата)
+  B.sync.onChange(info => {
+    if (!info || !info.changed || document.body.classList.contains('playing')) return;
+    const v = document.querySelector('#app > .view');
+    if (v && (v.classList.contains('home') || v.classList.contains('awards') || v.classList.contains('profile'))) {
+      const y = window.scrollY;
+      route();
+      window.scrollTo(0, y);
+    } else {
+      renderChrome('home');
+    }
+  });
+
+  // открыли ссылку или QR-код синхронизации — предлагаем подключиться (после заставки)
+  const pendingCode = B.sync.takePending();
+  if (pendingCode) {
+    const ask = () => (document.getElementById('splash') ? setTimeout(ask, 400) : offerLink(pendingCode));
+    setTimeout(ask, 700);
+  }
 })();

@@ -58,7 +58,33 @@
       haptics: true,
       festive: null,    // новогоднее оформление: null — по дате, true/false — вручную
       tutorials: {},    // id игры -> обучение пройдено
+      devices: {},      // id устройства -> { xp, plays }: счётчики по устройствам, чтобы при синхронизации ничего не задвоилось
     };
+  }
+
+  // ---------- устройство ----------
+  // У каждого устройства свой случайный id; опыт и число игр считаются по устройствам и складываются
+  const DEVICE = (() => {
+    try {
+      let id = localStorage.getItem('izvilina.device');
+      if (!id) {
+        id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        localStorage.setItem('izvilina.device', id);
+      }
+      return id;
+    } catch (e) { return 'local'; }
+  })();
+
+  function normalize(s) {
+    if (!s.devices || typeof s.devices !== 'object') s.devices = {};
+    const own = s.devices[DEVICE] || (s.devices[DEVICE] = { xp: 0, plays: 0 });
+    const sum = key => Object.values(s.devices).reduce((a, d) => a + (Number(d[key]) || 0), 0);
+    // прогресс из версии без синхронизации целиком принадлежит этому устройству
+    if ((s.xp || 0) > sum('xp')) own.xp += s.xp - sum('xp');
+    if ((s.totalPlays || 0) > sum('plays')) own.plays += s.totalPlays - sum('plays');
+    s.xp = sum('xp');
+    s.totalPlays = sum('plays');
+    return s;
   }
 
   // ---------- новогодний сезон ----------
@@ -79,21 +105,35 @@
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) return Object.assign(defaults(), JSON.parse(raw));
+      if (raw) return normalize(Object.assign(defaults(), JSON.parse(raw)));
     } catch (e) { /* хранилище недоступно — играем без сохранения */ }
-    return defaults();
+    return normalize(defaults());
   }
 
   let state = load();
+  const saveHooks = [];
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    saveHooks.forEach(fn => { try { fn(); } catch (e) { /* ignore */ } });
   }
 
   function reset() {
     const keep = { sound: state.sound, haptics: state.haptics, festive: state.festive };
-    state = Object.assign(defaults(), keep);
+    state = normalize(Object.assign(defaults(), keep));
     save();
+  }
+
+  // заменить прогресс целиком (после синхронизации); настройки звука и вида остаются свои
+  function setState(next) {
+    const keep = { sound: state.sound, haptics: state.haptics, festive: state.festive };
+    state = normalize(Object.assign(defaults(), next, keep));
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  function addXp(n) {
+    state.devices[DEVICE].xp += n;
+    state.xp += n;
   }
 
   // ---------- уровни ----------
@@ -219,6 +259,7 @@
     if (isRecord) g.best = score;
     g.history.push(score);
     if (g.history.length > 30) g.history.shift();
+    state.devices[DEVICE].plays++;
     state.totalPlays++;
 
     // серия дней
@@ -244,7 +285,7 @@
       dailyDone = true;
       parts.push({ label: 'Задание дня', xp: 75 });
     }
-    state.xp += parts.reduce((s, p) => s + p.xp, 0);
+    addXp(parts.reduce((s, p) => s + p.xp, 0));
 
     // достижения (повторяем, т.к. опыт за достижения может открыть «уровневые»)
     const unlocked = [];
@@ -252,7 +293,7 @@
       const fresh = checkAchievements();
       if (!fresh.length) break;
       unlocked.push(...fresh);
-      state.xp += fresh.length * 25;
+      addXp(fresh.length * 25);
     }
     if (unlocked.length) parts.push({ label: 'Награды', xp: unlocked.length * 25 });
 
@@ -271,6 +312,15 @@
   function haptic(type = 'light') {
     if (!state.haptics) return;
     try {
+      // внутри Telegram — его собственная вибрация (работает и на iPhone, и на Android)
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initData && tg.HapticFeedback) {
+        const hf = tg.HapticFeedback;
+        if (type === 'success' || type === 'error') hf.notificationOccurred(type);
+        else if (type === 'select') hf.selectionChanged();
+        else hf.impactOccurred(type === 'medium' ? 'medium' : 'light');
+        return;
+      }
       if (isIOS) {
         if (!iosSwitch) {
           iosSwitch = document.createElement('label');
@@ -331,7 +381,9 @@
   window.Brain = {
     U, CATEGORIES, games, registerGame, getGame, isBetter, meetsGoal, rating,
     gameStats, gameData, getDaily, allAchievements, recordResult, levelInfo, sfx, haptic,
-    save, reset, platform, isFestive, inHolidaySeason, newYear,
+    save, reset, setState, platform, isFestive, inHolidaySeason, newYear,
+    device: DEVICE,
+    onSave(fn) { saveHooks.push(fn); },
     get state() { return state; },
     units: (one, few, many) => n => U.plural(n, one, few, many),
   };
