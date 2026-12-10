@@ -435,6 +435,21 @@
         document.addEventListener('keydown', h);
         keyHandlers.push(h);
       },
+      // быстрые кнопки: срабатывают в момент касания (pointerdown), а не когда палец отпустили.
+      // Так нажатие не теряется, если кнопка успела смениться или палец чуть съехал.
+      // Клавиатура (Enter/пробел на кнопке) приходит обычным click без координат — его тоже ловим.
+      tap(root, selector, fn) {
+        root.addEventListener('pointerdown', e => {
+          if (finished || paused || e.button !== 0 || !e.isPrimary) return;
+          const t = e.target.closest(selector);
+          if (t && root.contains(t) && !t.disabled) fn(t, e);
+        });
+        root.addEventListener('click', e => {
+          if (finished || paused || e.detail !== 0) return;
+          const t = e.target.closest(selector);
+          if (t && root.contains(t) && !t.disabled) fn(t, e);
+        });
+      },
       // полоска, которая за ms сжимается от 100% до 0 и замирает на паузе
       bar(el, ms) {
         if (practice) { el.style.transition = 'none'; el.style.width = '100%'; return { stop() {} }; }

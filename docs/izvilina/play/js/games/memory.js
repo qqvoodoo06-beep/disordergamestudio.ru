@@ -1,4 +1,4 @@
-/* Категория «Память»: Фотопамять, Кто пропал? */
+/* Категория «Память»: Фотопамять, Кто пропал?, Маршрут, Пары */
 (function () {
   'use strict';
   const B = window.Brain;
@@ -416,6 +416,108 @@
       });
 
       round();
+    },
+  });
+
+  // ================= Пары =================
+  const PAIRS = 8;
+  B.registerGame({
+    id: 'pairs',
+    title: 'Пары',
+    category: 'memory',
+    short: 'Запомни карточки и найди все пары',
+    better: 'lower',
+    rules: [
+      'Сначала все карточки открыты на пару секунд — запомни, где какие фигуры.',
+      'Потом они перевернутся. Открывай по две: одинаковые фигуры остаются открытыми.',
+      'Найди все 8 пар. Чем меньше ходов, тем лучше: идеальный результат — 8.',
+    ],
+    unit: B.units('ход', 'хода', 'ходов'),
+    xp: s => Math.max(15, 100 - (s - PAIRS) * 6),
+    dailyGoal: { value: 14, text: 'найди все пары за 14 ходов' },
+    achievements: [
+      { id: 'pairs10', icon: 'crown', title: 'Цепкий взгляд', desc: 'Найди все пары в «Парах» за 10 ходов', when: b => b <= 10 },
+    ],
+    tutorial: [
+      { at: '#board', say: 'Запомни, где какие фигуры, — скоро карточки перевернутся!', until: s => s.querySelector('#board').classList.contains('hidden-faces') },
+      { at: '#board', say: 'Открой две карточки с одинаковыми фигурами.', wait: 'good', hint: 'Не пара — карточки закроются. Вспоминай, где что было!' },
+      { say: 'Есть пара! Найди все — чем меньше ходов, тем лучше.' },
+    ],
+    start(stage, ctx) {
+      const { U } = ctx;
+      let moves = 0, found = 0, first = null, phase = 'wait', lock = false;
+
+      const hud = ctx.hud({
+        moves: { icon: 'refresh', label: 'Ходы', value: '0' },
+        pairs: { icon: 'layers', label: 'Пары', value: `0/${PAIRS}` },
+      });
+
+      const kinds = U.shuffle(B.shapeKinds.slice()).slice(0, PAIRS).map((k, i) => `${k}:${i % B.shapeColors}`);
+      const deck = U.shuffle(kinds.concat(kinds));
+
+      stage.innerHTML = `
+        <div class="pairs">
+          <div class="pill" id="msg">Запомни фигуры</div>
+          <div class="pairs-board" id="board">
+            ${deck.map((key, i) => `<button type="button" class="pcard open" data-i="${i}" data-k="${key}" aria-label="Карточка ${i + 1}">
+              <span class="pc-in"><span class="pc-face pc-back">${B.glyph('pairs')}</span><span class="pc-face pc-front">${B.shape(key)}</span></span></button>`).join('')}
+          </div>
+          <div class="bar pairs-bar"><i id="peek"></i></div>
+        </div>`;
+      const elBoard = stage.querySelector('#board');
+      const elMsg = stage.querySelector('#msg');
+      const cards = [...elBoard.querySelectorAll('.pcard')];
+
+      // показываем всё на 2,5 секунды (в обучении — подольше)
+      const peek = ctx.practice ? 4000 : 2500;
+      const peekBar = stage.querySelector('#peek');
+      peekBar.style.width = '100%';
+      peekBar.style.transition = `width ${peek}ms linear`;
+      ctx.setTimeout(() => { peekBar.style.width = '0%'; }, 30);
+      ctx.setTimeout(() => {
+        cards.forEach(c => c.classList.remove('open'));
+        elBoard.classList.add('hidden-faces');
+        stage.querySelector('.pairs-bar').classList.add('gone');
+        elMsg.textContent = 'Найди пары';
+        phase = 'play';
+      }, peek);
+
+      function flip(c) {
+        if (phase !== 'play' || lock || c.classList.contains('open') || c.classList.contains('done')) return;
+        c.classList.add('open');
+        ctx.sfx.click();
+        if (!first) { first = c; return; }
+        moves++;
+        hud.set('moves', moves);
+        const a = first;
+        first = null;
+        if (a.dataset.k === c.dataset.k) {
+          found++;
+          a.classList.add('done'); c.classList.add('done');
+          hud.set('pairs', `${found}/${PAIRS}`);
+          hud.flash('pairs', 'good');
+          ctx.sfx.good();
+          ctx.float('Пара!', 'good', c);
+          if (found === PAIRS) {
+            phase = 'done';
+            elMsg.textContent = moves <= PAIRS + 2 ? 'Феноменальная память!' : 'Все пары найдены!';
+            elMsg.className = 'pill good';
+            ctx.setTimeout(() => ctx.finish(moves, {
+              summary: moves === PAIRS ? 'Ни одного лишнего хода — идеально!' : `Лишних ходов: ${moves - PAIRS}`,
+            }), 1100);
+          }
+        } else {
+          lock = true;
+          ctx.sfx.bad();
+          a.classList.add('miss'); c.classList.add('miss');
+          ctx.setTimeout(() => {
+            a.classList.remove('open', 'miss'); c.classList.remove('open', 'miss');
+            lock = false;
+          }, 800);
+        }
+      }
+
+      ctx.tap(elBoard, '.pcard', flip);
     },
   });
 })();

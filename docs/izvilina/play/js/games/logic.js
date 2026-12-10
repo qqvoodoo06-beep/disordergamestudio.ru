@@ -1,4 +1,4 @@
-/* Категория «Логика»: Продолжи ряд, Загадки */
+/* Категория «Логика»: Продолжи ряд, Загадки, Весы, Мини-судоку */
 (function () {
   'use strict';
   const B = window.Brain;
@@ -451,6 +451,181 @@
       });
 
       next();
+    },
+  });
+
+  // ================= Мини-судоку =================
+  // 4×4: в каждой строке, столбце и квадрате 2×2 цифры 1–4 по одному разу
+  const SD = 4;
+  const sdBox = i => Math.floor(Math.floor(i / SD) / 2) * 2 + Math.floor((i % SD) / 2);
+  function sdCanPut(g, i, v) {
+    const r = Math.floor(i / SD), c = i % SD, b = sdBox(i);
+    for (let j = 0; j < SD * SD; j++) {
+      if (j === i || g[j] !== v) continue;
+      if (Math.floor(j / SD) === r || j % SD === c || sdBox(j) === b) return false;
+    }
+    return true;
+  }
+  // сколько решений (до 2 — больше не нужно)
+  function sdCount(g, limit = 2) {
+    const i = g.indexOf(0);
+    if (i < 0) return 1;
+    let n = 0;
+    for (let v = 1; v <= SD && n < limit; v++) {
+      if (sdCanPut(g, i, v)) { g[i] = v; n += sdCount(g, limit - n); g[i] = 0; }
+    }
+    return n;
+  }
+  function sdPuzzle(score) {
+    // готовое поле: базовый узор + перестановки цифр, строк, столбцов и поворот
+    const map = [0].concat(U.shuffle([1, 2, 3, 4]));
+    // переставлять можно полосы 2×4 целиком и строки внутри полосы (так же — столбцы)
+    const perm = () => U.shuffle([[0, 1], [2, 3]]).flatMap(p => (Math.random() < 0.5 ? p : [p[1], p[0]]));
+    const fixRows = perm(), cols = perm();
+    const base = [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]];
+    const t = Math.random() < 0.5;
+    const sol = [];
+    for (let r = 0; r < SD; r++) for (let c = 0; c < SD; c++) {
+      const rr = fixRows[r], cc = cols[c];
+      sol.push(map[t ? base[cc][rr] : base[rr][cc]]);
+    }
+    // убираем цифры, пока решение остаётся единственным
+    const blanks = Math.min(6 + score, 11);
+    const g = sol.slice();
+    let removed = 0;
+    for (const i of U.shuffle([...Array(SD * SD).keys()])) {
+      if (removed >= blanks) break;
+      const keep = g[i];
+      g[i] = 0;
+      if (sdCount(g.slice()) === 1) removed++; else g[i] = keep;
+    }
+    return { sol, given: g };
+  }
+
+  B.registerGame({
+    id: 'sudoku',
+    title: 'Мини-судоку',
+    category: 'logic',
+    short: 'Судоку 4×4 на скорость',
+    rules: [
+      'Заполни поле 4×4 цифрами от 1 до 4. В каждой строке, каждом столбце и каждом квадрате 2×2 — все цифры по одному разу.',
+      'Выбери пустую клетку и нажми цифру внизу. Следующая пустая клетка выберется сама.',
+      'На игру 2 минуты: реши как можно больше судоку. Неверная цифра отнимает 5 секунд. На клавиатуре: цифры 1–4 и стрелки.',
+    ],
+    unit: B.units('судоку', 'судоку', 'судоку'),
+    xp: s => 10 + s * 12,
+    dailyGoal: { value: 4, text: 'реши 4 судоку' },
+    achievements: [
+      { id: 'sudoku8', icon: 'crown', title: 'Судоку-мастер', desc: 'Реши 8 судоку в «Мини-судоку»', when: b => b >= 8 },
+    ],
+    tutorial: [
+      { at: '#sgrid', say: 'Это судоку 4×4. В каждой строке, каждом столбце и каждом квадрате 2×2 цифры 1–4 стоят по одному разу.' },
+      { at: '#spad', say: 'Подсвеченная клетка уже выбрана. Какой цифры в ней не хватает? Нажми её.', wait: 'good', hint: 'Такая цифра уже есть в строке, столбце или квадрате. Попробуй другую!' },
+      { say: 'Отлично! Заполни так всё поле. На игру 2 минуты, неверная цифра отнимает 5 секунд.' },
+    ],
+    start(stage, ctx) {
+      let score = 0, wrong = 0, q = null, grid = [], sel = -1, busy = false;
+
+      const hud = ctx.hud({
+        time: { icon: 'clock', label: 'Время', value: '120' },
+        score: { icon: 'check', label: 'Решено', value: '0' },
+      });
+
+      stage.innerHTML = `
+        <div class="sudoku">
+          <div class="pill" id="msg">Судоку №1</div>
+          <div class="sd-grid" id="sgrid"></div>
+          <div class="sd-pad" id="spad">${[1, 2, 3, 4].map(v => `<button type="button" class="sd-key ripple" data-v="${v}">${v}</button>`).join('')}</div>
+        </div>`;
+      const elGrid = stage.querySelector('#sgrid');
+      const elMsg = stage.querySelector('#msg');
+      const elPad = stage.querySelector('#spad');
+
+      function draw() {
+        elGrid.innerHTML = grid.map((v, i) => {
+          const cls = ['sd-cell', q.given[i] ? 'given' : v ? 'user' : 'empty', i === sel ? 'sel' : ''];
+          if (sel >= 0 && i !== sel && (Math.floor(i / SD) === Math.floor(sel / SD) || i % SD === sel % SD || sdBox(i) === sdBox(sel))) cls.push('near');
+          return `<button type="button" class="${cls.join(' ')}" data-i="${i}" aria-label="Строка ${Math.floor(i / SD) + 1}, столбец ${i % SD + 1}${v ? ': ' + v : ''}">${v || ''}</button>`;
+        }).join('');
+      }
+
+      const nextEmpty = from => {
+        for (let k = 1; k <= SD * SD; k++) { const i = (from + k) % (SD * SD); if (!grid[i]) return i; }
+        return -1;
+      };
+
+      function round() {
+        q = sdPuzzle(score);
+        grid = q.given.slice();
+        sel = nextEmpty(-1);
+        busy = false;
+        elMsg.textContent = `Судоку №${score + 1}`;
+        elMsg.className = 'pill';
+        draw();
+        elGrid.classList.remove('pop'); void elGrid.offsetWidth; elGrid.classList.add('pop');
+      }
+
+      function put(v) {
+        if (busy || sel < 0 || grid[sel]) return;
+        const cell = elGrid.querySelector(`[data-i="${sel}"]`);
+        if (q.sol[sel] === v) {
+          grid[sel] = v;
+          ctx.sfx.good();
+          if (grid.every(Boolean)) {
+            busy = true;
+            score++;
+            sel = -1;
+            draw();
+            elGrid.classList.add('solved');
+            hud.set('score', score);
+            hud.flash('score', 'good');
+            ctx.float('+1', 'good', elGrid);
+            elMsg.textContent = U.pick(['Решено!', 'Чисто!', 'Логика на высоте!']);
+            elMsg.className = 'pill good';
+            ctx.setTimeout(() => { elGrid.classList.remove('solved'); round(); }, 900);
+            return;
+          }
+          sel = nextEmpty(sel);
+          draw();
+        } else {
+          wrong++;
+          timer.add(-5);
+          hud.flash('time', 'bad');
+          ctx.sfx.bad();
+          if (cell) { cell.textContent = v; cell.classList.add('bad'); ctx.shake(cell); }
+          ctx.float('−5 с', 'bad', cell || elGrid);
+          busy = true;
+          ctx.setTimeout(() => { busy = false; draw(); }, 450);
+        }
+      }
+
+      ctx.tap(elGrid, '.sd-cell', c => {
+        const i = Number(c.dataset.i);
+        if (busy || q.given[i] || grid[i]) return;
+        sel = i;
+        ctx.sfx.click();
+        draw();
+      });
+      ctx.tap(elPad, '.sd-key', b => put(Number(b.dataset.v)));
+      ctx.onKey(e => {
+        if (/^[1-4]$/.test(e.key)) { e.preventDefault(); put(Number(e.key)); return; }
+        const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -SD, ArrowDown: SD }[e.key];
+        if (mv && sel >= 0) {
+          e.preventDefault();
+          let i = sel;
+          for (let k = 0; k < SD * SD; k++) {
+            i = (i + mv + SD * SD) % (SD * SD);
+            if (!grid[i]) { sel = i; draw(); break; }
+          }
+        }
+      });
+
+      const timer = ctx.countdown(120, t => {
+        hud.set('time', Math.ceil(t));
+        hud.warn('time', t <= 15);
+      }, () => ctx.finish(score, { summary: `Неверных цифр: ${wrong}` }));
+
+      round();
     },
   });
 })();

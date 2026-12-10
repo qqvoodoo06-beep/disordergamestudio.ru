@@ -1,4 +1,4 @@
-/* Категория «Счёт»: Быстрый счёт, Собери число */
+/* Категория «Счёт»: Быстрый счёт, Собери число, Что больше?, Цепочка */
 (function () {
   'use strict';
   const B = window.Brain;
@@ -139,10 +139,7 @@
         }
       }
 
-      stage.querySelector('#pad').addEventListener('click', e => {
-        const b = e.target.closest('button');
-        if (b) press(b.dataset.k);
-      });
+      ctx.tap(stage.querySelector('#pad'), 'button', b => press(b.dataset.k));
       ctx.onKey(e => {
         if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
         else if (e.key === 'Backspace') { press('B'); e.preventDefault(); }
@@ -486,10 +483,7 @@
         }
       }
 
-      row.addEventListener('click', e => {
-        const b = e.target.closest('[data-s]');
-        if (b) answer(b.dataset.s, b);
-      });
+      ctx.tap(row, '[data-s]', b => answer(b.dataset.s, b));
       ctx.onKey(e => {
         const map = { ArrowLeft: 'L', ArrowRight: 'R', ArrowDown: 'E', '=': 'E' };
         if (map[e.key]) { e.preventDefault(); answer(map[e.key], row.querySelector(`[data-s="${map[e.key]}"]`)); }
@@ -501,6 +495,156 @@
       }, () => ctx.finish(score, { summary: `Ошибок: ${wrong}` }));
 
       next();
+    },
+  });
+
+  // ================= Цепочка =================
+  // число, потом по одному действию; результат держим в уме
+  function chainTask(U, score) {
+    const len = Math.min(3 + Math.floor(score / 2), 8);
+    let v = score < 4 ? U.rand(2, 9) : U.rand(4, 20);
+    const steps = [{ t: String(v), v }];
+    for (let i = 0; i < len; i++) {
+      const ops = ['+', '+', '−', '−'];
+      if (score >= 2 && v <= 15) ops.push('×');
+      if (score >= 5 && v >= 4 && (v % 2 === 0 || v % 3 === 0)) ops.push('÷');
+      let op = U.pick(ops);
+      if (op === '−' && v < 3) op = '+';
+      const big = score >= 6 ? 15 : 9;
+      let a;
+      if (op === '+') { a = U.rand(1, v > 60 ? 9 : big); v += a; }
+      else if (op === '−') { a = U.rand(1, Math.min(big, v - 1)); v -= a; }
+      else if (op === '×') { a = v <= 9 ? U.pick([2, 3]) : 2; v *= a; }
+      else { a = v % 3 === 0 && Math.random() < 0.5 ? 3 : v % 2 === 0 ? 2 : 3; v /= a; }
+      steps.push({ t: `${op} ${a}`, v });
+    }
+    const ans = v;
+    const opts = new Set([ans]);
+    const near = [1, 2, 3, 4, 5, 10];
+    while (opts.size < 4) {
+      const d = U.pick(near) * (Math.random() < 0.5 ? -1 : 1);
+      if (ans + d >= 0) opts.add(ans + d);
+    }
+    return { steps, ans, options: U.shuffle([...opts]) };
+  }
+
+  B.registerGame({
+    id: 'chain',
+    title: 'Цепочка',
+    category: 'count',
+    short: 'Держи в уме результат длинного примера',
+    rules: [
+      'Сначала появится число, а за ним по одному — действия: «+ 4», «× 2», «− 3»…',
+      'Каждое действие видно лишь мгновение. Считай в уме, к чему приводит цепочка.',
+      'В конце выбери ответ из четырёх. С каждым уровнем действий больше, а показываются они быстрее. Ошибиться можно 3 раза.',
+    ],
+    unit: B.units('цепочка', 'цепочки', 'цепочек'),
+    xp: s => 10 + s * 7,
+    dailyGoal: { value: 6, text: 'посчитай 6 цепочек' },
+    achievements: [
+      { id: 'chain12', icon: 'gem', title: 'Счётная машина', desc: 'Посчитай 12 цепочек в «Цепочке»', when: b => b >= 12 },
+    ],
+    tutorial: [
+      { at: '#chainCard', say: 'Сначала число, потом действия по одному. Держи результат в уме!', until: s => !!s.querySelector('#opts .opt') },
+      { at: '#opts', say: 'Чем закончилась цепочка? Выбери ответ.', wait: 'any', praise: 'Верно! Внизу вся цепочка целиком.', hint: 'Мимо — внизу вся цепочка целиком' },
+      { say: 'Вот и всё! Дальше действий больше, а показываются они быстрее. Ошибиться можно 3 раза.' },
+    ],
+    start(stage, ctx) {
+      const { U } = ctx;
+      let score = 0, lives = 3, q = null, phase = 'wait';
+
+      const hud = ctx.hud({
+        score: { icon: 'check', label: 'Посчитано', value: '0' },
+        lives: { label: 'Жизни', value: U.hearts(3, 3) },
+      });
+
+      stage.innerHTML = `
+        <div class="chain">
+          <div class="pill" id="msg">Приготовься…</div>
+          <div class="chain-card" id="chainCard"><span class="chain-step" id="step"></span></div>
+          <div class="dots" id="dots"></div>
+          <div class="options" id="opts"></div>
+          <div class="explain" id="exp"></div>
+        </div>`;
+      const elMsg = stage.querySelector('#msg');
+      const elCard = stage.querySelector('#chainCard');
+      const elStep = stage.querySelector('#step');
+      const elDots = stage.querySelector('#dots');
+      const elOpts = stage.querySelector('#opts');
+      const elExp = stage.querySelector('#exp');
+
+      function round() {
+        q = chainTask(U, score);
+        phase = 'show';
+        elOpts.innerHTML = '';
+        elExp.className = 'explain';
+        elExp.innerHTML = '';
+        elMsg.textContent = 'Считай в уме';
+        elMsg.className = 'pill';
+        elDots.innerHTML = q.steps.map(() => '<i></i>').join('');
+        elCard.className = 'chain-card';
+        const show = Math.max(650, 1300 - score * 55);
+        q.steps.forEach((s, k) => ctx.setTimeout(() => {
+          elStep.textContent = s.t;
+          elStep.classList.remove('pop'); void elStep.offsetWidth; elStep.classList.add('pop');
+          elCard.classList.toggle('first', k === 0);
+          elDots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('cur', j === k));
+          ctx.sfx.tick();
+        }, 350 + k * (show + 180)));
+        ctx.setTimeout(() => {
+          phase = 'answer';
+          elStep.textContent = '= ?';
+          elCard.className = 'chain-card ask';
+          elDots.querySelectorAll('i').forEach(d => d.classList.remove('cur'));
+          elMsg.textContent = 'Чему равен результат?';
+          elOpts.innerHTML = q.options.map((v, i) => `<button type="button" class="opt" data-v="${v}"><small>${i + 1}</small>${v}</button>`).join('');
+        }, 350 + q.steps.length * (show + 180));
+      }
+
+      function resolve(value, btn) {
+        if (phase !== 'answer') return;
+        phase = 'done';
+        const ok = value === q.ans;
+        elOpts.querySelectorAll('.opt').forEach(o => {
+          const v = Number(o.dataset.v);
+          o.classList.add(v === q.ans ? 'right' : o === btn ? 'wrong' : 'dim');
+        });
+        elStep.textContent = '= ' + q.ans;
+        const path = q.steps.map((s, k) => (k === 0 ? `<b>${s.t}</b>` : `${s.t} = <b>${s.v}</b>`)).join(' → ');
+        if (ok) {
+          score++;
+          hud.set('score', score);
+          hud.flash('score', 'good');
+          ctx.sfx.good();
+          ctx.float('+1', 'good', btn);
+          elMsg.textContent = U.pick(['Точно!', 'В уме и без ошибок!', 'Отличный счёт!']);
+          elMsg.className = 'pill good';
+          elExp.className = 'explain good show';
+          elExp.innerHTML = `${ctx.icon('check')}<span>${path}</span>`;
+          ctx.setTimeout(round, 2000);
+        } else {
+          lives--;
+          hud.set('lives', U.hearts(lives, 3));
+          hud.flash('lives', 'bad');
+          ctx.sfx.bad();
+          if (btn) ctx.shake(btn);
+          elMsg.textContent = 'Ответ ' + q.ans;
+          elMsg.className = 'pill bad';
+          elExp.className = 'explain bad show';
+          elExp.innerHTML = `${ctx.icon('x')}<span>${path}</span>`;
+          if (lives <= 0) ctx.setTimeout(() => ctx.finish(score, { summary: score ? `Самая длинная цепочка: ${Math.min(3 + Math.floor((score - 1) / 2), 8)} действий` : 'Цепочки — дело тренировки. Попробуй ещё!' }), 2600);
+          else ctx.setTimeout(round, 3000);
+        }
+      }
+
+      ctx.tap(elOpts, '.opt', b => resolve(Number(b.dataset.v), b));
+      ctx.onKey(e => {
+        const i = Number(e.key) - 1;
+        const btns = elOpts.querySelectorAll('.opt');
+        if (i >= 0 && i < btns.length) resolve(Number(btns[i].dataset.v), btns[i]);
+      });
+
+      round();
     },
   });
 })();

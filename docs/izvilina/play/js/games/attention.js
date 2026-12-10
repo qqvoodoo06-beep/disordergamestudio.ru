@@ -1,11 +1,11 @@
-/* Категория «Внимание»: Цвет и слово, Таблица чисел, Найди лишнее */
+/* Категория «Внимание»: Цвет и слово, Таблица чисел, Найди лишнее, Стрелки */
 (function () {
   'use strict';
   const B = window.Brain;
 
   // ================= Цвет и слово =================
   const COLORS = [
-    { name: 'красный', hex: '#f43f5e' },
+    { name: 'красный', hex: '#ef4444' },
     { name: 'синий', hex: '#3b82f6' },
     { name: 'зелёный', hex: '#22c55e' },
     { name: 'жёлтый', hex: '#facc15' },
@@ -30,7 +30,7 @@
     rules: [
       'Появится название цвета, написанное другим цветом. Нажми кнопку с ЦВЕТОМ БУКВ, а не с тем, что написано.',
       'Иногда табличка сверху меняется на «СМЫСЛ СЛОВА» — тогда выбирай то, что написано.',
-      'Чем больше очков, тем больше цветов и тем чаще кнопки перемешиваются. Ошибка отнимает 2 секунды.',
+      'Чем больше очков, тем больше цветов. С 12 очков кнопки время от времени перемешиваются — об этом будет надпись. Ошибка отнимает 2 секунды.',
       'Подсказка: можно нажимать цифры 1–6 на клавиатуре.',
     ],
     unit: B.units('очко', 'очка', 'очков'),
@@ -47,7 +47,7 @@
     ],
     start(stage, ctx) {
       const { U } = ctx;
-      let score = 0, wrong = 0, cur = null, order = COLORS.slice(0, 4), locked = false;
+      let score = 0, wrong = 0, cur = null, order = [], locked = false, shuffledAt = 0;
 
       const hud = ctx.hud({
         time: { icon: 'clock', label: 'Время', value: '45' },
@@ -64,26 +64,48 @@
       const elWord = stage.querySelector('#word');
       const elBtns = stage.querySelector('#btns');
 
+      // кнопки перерисовываем, только когда меняется их набор или порядок — иначе они стоят на месте
+      function drawButtons() {
+        elBtns.innerHTML = order.map((c, i) => `<button type="button" class="ripple" data-n="${c.name}"><small>${i + 1}</small>${c.name}</button>`).join('');
+      }
+
       function next() {
         const k = score < 8 ? 4 : score < 16 ? 5 : 6;
         const active = COLORS.slice(0, k);
         const word = U.pick(active);
         const ink = Math.random() < 0.2 ? word : U.pick(active.filter(c => c !== word));
         const rule = score >= 8 && Math.random() < 0.3 ? 'word' : 'ink';
+        const ruleChanged = cur && cur.rule !== rule;
         cur = { word, ink, rule, answer: rule === 'ink' ? ink.name : word.name };
 
         elRule.className = 'rule ' + rule;
         elRule.innerHTML = rule === 'ink' ? ctx.icon('palette') + 'Цвет букв' : ctx.icon('book') + 'Смысл слова';
+        if (ruleChanged) { elRule.classList.remove('pop'); void elRule.offsetWidth; elRule.classList.add('pop'); }
         elWord.textContent = word.name.toUpperCase();
+        elWord.style.setProperty('--len', word.name.length);
         elWord.style.color = ink.hex;
         elWord.classList.remove('pop'); void elWord.offsetWidth; elWord.classList.add('pop');
 
-        if (order.length !== k || score >= 12) order = score >= 12 ? U.shuffle(active) : active.slice();
-        elBtns.innerHTML = order.map((c, i) => `<button type="button" class="ripple" data-n="${c.name}"><small>${i + 1}</small>${c.name}</button>`).join('');
+        if (order.length !== k) {
+          // добавился новый цвет: кнопки по порядку, новая — в конце
+          const grew = order.length && k > order.length;
+          order = order.length ? order.concat(active.slice(order.length)) : active.slice();
+          drawButtons();
+          if (grew) ctx.float('Новый цвет!', 'good', elBtns.lastElementChild);
+        } else if (score >= 12 && score - shuffledAt >= 6 && !ctx.practice) {
+          // с 12 очков — перемешиваем раз в 6 ответов и честно предупреждаем
+          shuffledAt = score;
+          let s;
+          do { s = U.shuffle(active); } while (s.every((c, i) => c === order[i]));
+          order = s;
+          drawButtons();
+          elBtns.classList.remove('shuffled'); void elBtns.offsetWidth; elBtns.classList.add('shuffled');
+          ctx.float('Кнопки перемешались!', '', elBtns);
+        }
       }
 
       function answer(name, btn) {
-        if (locked) return;
+        if (locked || !cur) return;
         if (name === cur.answer) {
           score++;
           hud.set('score', score);
@@ -98,14 +120,12 @@
           ctx.float('−2 с', 'bad', btn || elWord);
           ctx.shake(elWord);
           locked = true;
-          ctx.setTimeout(() => { locked = false; next(); }, 300);
+          elBtns.classList.add('locked');
+          ctx.setTimeout(() => { locked = false; elBtns.classList.remove('locked'); next(); }, 300);
         }
       }
 
-      elBtns.addEventListener('click', e => {
-        const b = e.target.closest('button');
-        if (b) answer(b.dataset.n, b);
-      });
+      ctx.tap(elBtns, 'button', b => answer(b.dataset.n, b));
       ctx.onKey(e => {
         const i = Number(e.key) - 1;
         if (i >= 0 && i < order.length) answer(order[i].name, elBtns.children[i]);
@@ -175,9 +195,7 @@
       const elapsed = () => (ctx.now() - startAt) / 1000 + mistakes;
       ctx.setInterval(() => hud.set('time', elapsed().toFixed(1).replace('.', ',')), 100);
 
-      elGrid.addEventListener('click', e => {
-        const c = e.target.closest('.sc-cell');
-        if (!c) return;
+      ctx.tap(elGrid, '.sc-cell', c => {
         const v = Number(c.dataset.v);
         if (v === next) {
           c.classList.remove('ok'); void c.offsetWidth; c.classList.add('ok');
@@ -278,9 +296,7 @@
         elGrid.style.fontSize = Math.max(14, 44 - n * 4) + 'px';
       }
 
-      elGrid.addEventListener('click', e => {
-        const c = e.target.closest('.odd-cell');
-        if (!c) return;
+      ctx.tap(elGrid, '.odd-cell', c => {
         if (Number(c.dataset.i) === oddIndex) {
           score++;
           hud.set('score', score);
@@ -299,6 +315,109 @@
       });
 
       const timer = ctx.countdown(60, t => {
+        hud.set('time', Math.ceil(t));
+        hud.warn('time', t <= 10);
+      }, () => ctx.finish(score, { summary: `Ошибок: ${wrong}` }));
+
+      next();
+    },
+  });
+
+  // ================= Стрелки =================
+  // смотри только на среднюю стрелку — соседние сбивают
+  const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
+  const dirWord = d => (d === 'L' ? 'влево' : 'вправо');
+
+  B.registerGame({
+    id: 'flanker',
+    title: 'Стрелки',
+    category: 'attention',
+    short: 'Куда смотрит средняя стрелка?',
+    rules: [
+      'В ряду несколько стрелок. Нажми ← или → — туда, куда смотрит СРЕДНЯЯ стрелка.',
+      'Соседние стрелки часто смотрят в другую сторону и сбивают. Не поддавайся!',
+      'На всё 45 секунд, ошибка отнимает 2 секунды. Дальше стрелок больше, и ряд прыгает по экрану. На клавиатуре — стрелки ← и →.',
+    ],
+    unit: B.units('ответ', 'ответа', 'ответов'),
+    xp: s => 10 + s * 2,
+    dailyGoal: { value: 25, text: 'дай 25 верных ответов' },
+    achievements: [
+      { id: 'flanker40', icon: 'compass', title: 'Не сбить с толку', desc: 'Дай 40 верных ответов в «Стрелках»', when: b => b >= 40 },
+    ],
+    tutorial: [
+      { at: '#row', say: 'Смотри только на среднюю стрелку — она отмечена точкой. Остальные пытаются сбить.' },
+      { at: '#lr', say: s => `Средняя стрелка смотрит ${dirWord((s.querySelector('#row') || {}).dataset.dir)}. Нажми эту кнопку.`, wait: 'good', hint: 'Это направление соседних стрелок. Смотри на среднюю!' },
+      { say: 'Готово! 45 секунд, ошибка отнимает 2 секунды. На клавиатуре работают стрелки ← и →.' },
+    ],
+    start(stage, ctx) {
+      const { U } = ctx;
+      let score = 0, wrong = 0, dir = 'L', locked = false;
+
+      const hud = ctx.hud({
+        time: { icon: 'clock', label: 'Время', value: '45' },
+        score: { icon: 'check', label: 'Верно', value: '0' },
+      });
+
+      stage.innerHTML = `
+        <div class="flanker">
+          <div class="fl-field"><div class="fl-row" id="row"></div></div>
+          <div class="fl-btns" id="lr">
+            <button type="button" class="fl-btn ripple" data-d="L" aria-label="Влево">${ARROW}</button>
+            <button type="button" class="fl-btn ripple" data-d="R" aria-label="Вправо"><span class="flip">${ARROW}</span></button>
+          </div>
+        </div>`;
+      const elRow = stage.querySelector('#row');
+      const elBtns = stage.querySelector('#lr');
+
+      function next() {
+        const n = score < 15 ? 5 : 7;
+        dir = Math.random() < 0.5 ? 'L' : 'R';
+        // соседи: чаще против (сложно), иногда так же, в начале — иногда нейтральные чёрточки
+        const r = Math.random();
+        const side = score < 6 && r < 0.2 ? 'N' : r < 0.62 ? (dir === 'L' ? 'R' : 'L') : dir;
+        const mid = Math.floor(n / 2);
+        elRow.className = 'fl-row' + (n === 7 ? ' n7' : '');
+        elRow.dataset.dir = dir;
+        elRow.innerHTML = Array.from({ length: n }, (_, i) => {
+          const d = i === mid ? dir : side;
+          if (d === 'N') return '<span class="fl-a n"><i></i></span>';
+          return `<span class="fl-a ${d === 'R' ? 'r' : ''} ${i === mid ? 'mid' : ''}">${ARROW}</span>`;
+        }).join('');
+        // с 10 очков ряд прыгает по полю
+        const jump = score >= 10 && !ctx.practice;
+        const maxX = n === 5 ? 10 : 5;   // чтобы ряд не уходил за край поля (единицы — % ширины поля)
+        elRow.style.translate = jump ? `${U.rand(-maxX, maxX)}cqw ${U.rand(-34, 34)}px` : '';
+        elRow.classList.remove('pop'); void elRow.offsetWidth; elRow.classList.add('pop');
+      }
+
+      function answer(d, btn) {
+        if (locked) return;
+        if (d === dir) {
+          score++;
+          hud.set('score', score);
+          hud.flash('score', 'good');
+          ctx.sfx.good();
+          next();
+        } else {
+          wrong++;
+          timer.add(-2);
+          hud.flash('time', 'bad');
+          ctx.sfx.bad();
+          ctx.float('−2 с', 'bad', btn);
+          ctx.shake(elRow);
+          locked = true;
+          elBtns.classList.add('locked');
+          ctx.setTimeout(() => { locked = false; elBtns.classList.remove('locked'); next(); }, 300);
+        }
+      }
+
+      ctx.tap(elBtns, '.fl-btn', b => answer(b.dataset.d, b));
+      ctx.onKey(e => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); answer('L', elBtns.children[0]); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); answer('R', elBtns.children[1]); }
+      });
+
+      const timer = ctx.countdown(45, t => {
         hud.set('time', Math.ceil(t));
         hud.warn('time', t <= 10);
       }, () => ctx.finish(score, { summary: `Ошибок: ${wrong}` }));

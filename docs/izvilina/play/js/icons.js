@@ -81,6 +81,10 @@
     route: '<rect class="f" x="6" y="30" width="11" height="11" rx="3.2"/><path d="M17 35.5h6a6 6 0 0 0 6-6v-5a6 6 0 0 1 6-6h4" stroke-dasharray="3.4 4"/><path d="M36 12.5l5 5.5-5 5.5"/>',
     scales: '<path d="M24 10v28M15 40h18M9 15h30"/><circle class="f" cx="24" cy="9.5" r="2.8"/><path d="M9 15 4.5 27M9 15l4.5 12M39 15l-4.5 12M39 15l4.5 12" stroke-width="2.4"/><path class="f" d="M3.5 27h11a5.5 4.5 0 0 1-11 0zM33.5 27h11a5.5 4.5 0 0 1-11 0z"/>',
     riddles: '<path d="M12 8h24a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H22.5L15 38.5V32h-3a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5z"/><path d="M19.8 16.6a4.4 4.4 0 1 1 5.9 4.1c-1 .4-1.7 1.2-1.7 2.3v.4"/><circle class="f" cx="24" cy="27.5" r="2"/>',
+    chain: '<rect x="4.5" y="16.5" width="22" height="15" rx="7.5"/><rect x="21.5" y="16.5" width="22" height="15" rx="7.5"/><circle class="f" cx="11.5" cy="24" r="2.2"/><circle class="f" cx="36.5" cy="24" r="2.2"/>',
+    pairs: '<rect x="5" y="11" width="17" height="25" rx="4.5" transform="rotate(-9 13.5 23.5)"/><path class="f" d="m13.5 18.6 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/><rect x="26" y="11" width="17" height="25" rx="4.5" transform="rotate(9 34.5 23.5)"/><path class="f" d="m34.5 18.6 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/>',
+    flanker: '<path class="o" d="M11 13.5 3.5 22l7.5 8.5"/><path d="M14 22h16m-7.5-7.5L30 22l-7.5 7.5"/><path class="o" d="M44.5 13.5 37 22l7.5 8.5"/><circle class="f" cx="22" cy="37.5" r="2.8"/>',
+    sudoku: '<rect x="7" y="7" width="34" height="34" rx="6"/><path d="M24 7v34M7 24h34"/><path class="o" d="M15.5 7v34M32.5 7v34M7 15.5h34M7 32.5h34" stroke-width="1.8"/><rect class="f" x="9" y="9" width="4.5" height="4.5" rx="1.2"/><rect class="f" x="26" y="17.5" width="4.5" height="4.5" rx="1.2"/><rect class="f" x="17.5" y="26" width="4.5" height="4.5" rx="1.2"/><rect class="f" x="34.5" y="34.5" width="4.5" height="4.5" rx="1.2"/>',
   };
 
   function glyph(id, cls = '') {

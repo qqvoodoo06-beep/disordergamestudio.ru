@@ -799,17 +799,17 @@ PROJECTS = [
         "ru": {
             "title": "Извилина",
             "short_title": "Извилина",
-            "tagline": "12 коротких игр для тренировки памяти, внимания, счёта и логики. С маскотом Бунтиком — прямо в "
+            "tagline": "Короткие игры для тренировки памяти, внимания, счёта и логики. С маскотом Бунтиком — прямо в "
                        "браузере.",
-            "seo_title": "Извилина — игры для тренировки мозга онлайн бесплатно",
-            "seo_description": "«Извилина» — 12 бесплатных мини-игр для тренировки памяти, внимания, счёта и логики: "
-                               "таблица Шульте, цвет и слово, фотопамять, весы, загадки. На телефоне и компьютере.",
+            "seo_title": "Извилина — тренажёр для мозга от Disorder Game Studio",
+            "seo_description": "«Извилина» — бесплатные мини-игры для памяти, внимания, счёта и логики: "
+                               "таблица Шульте, цвет и слово, пары, мини-судоку. На телефоне, компьютере и в Telegram.",
             "genre": "Тренажёр для мозга, сборник головоломок",
             "status": "Вышла · бесплатно",
             "description": [
-                "«Извилина» — тренажёр для мозга из двенадцати коротких игр. Каждая занимает пару минут и прокачивает "
-                "что-то своё: быстрый счёт и сравнение выражений, память на клетки, фигуры и маршруты, внимание в "
-                "таблице Шульте и тесте «цвет и слово», логику в числовых рядах, весах и загадках с подвохом.",
+                "«Извилина» — тренажёр для мозга из коротких игр, и коллекция пополняется. Каждая игра занимает пару минут и прокачивает "
+                "что-то своё: быстрый счёт, цепочки действий в уме и сравнение выражений, память на клетки, фигуры, пары и маршруты, внимание в "
+                "таблице Шульте, тесте «цвет и слово» и «стрелках», логику в числовых рядах, весах, мини-судоку и загадках с подвохом.",
                 "Правилам учит маскот Бунтик — квадратный отличник в очках, с которым всегда крутится непоседа "
                 "Пиксель. При первом запуске игры он проводит тренировочный раунд: подсвечивает, куда нажимать, "
                 "хвалит за верные ответы и подсказывает, если что-то пошло не так.",
@@ -818,7 +818,8 @@ PROJECTS = [
                 "iPhone, Android и компьютере и ставится на экран «Домой» как приложение.",
             ],
             "features": [
-                "12 игр: счёт, память, внимание и логика — по три в каждой категории",
+                "Игры на счёт, память, внимание и логику — коллекция пополняется",
+                "Общий прогресс на всех устройствах и в Telegram-боте — без регистрации",
                 "Интерактивное обучение с маскотом Бунтиком",
                 "Задание дня, награды, рекорды и серия дней",
                 "Профиль с «картой» сильных сторон",
@@ -833,18 +834,18 @@ PROJECTS = [
         "en": {
             "title": "Izvilina",
             "short_title": "Izvilina",
-            "tagline": "12 quick brain-training games for memory, attention, arithmetic and logic, with Buntik the "
+            "tagline": "Quick brain-training games for memory, attention, arithmetic and logic, with Buntik the "
                        "mascot. Right in your browser.",
             "seo_title": "Izvilina — free brain training games online",
-            "seo_description": "Izvilina is a set of 12 free brain-training mini-games: Schulte table, color-word "
-                                "test, photo memory, balance puzzles, riddles and more. Phone and desktop, in Russian.",
+            "seo_description": "Izvilina: free brain-training mini-games — Schulte table, color-word "
+                                "test, memory pairs, mini sudoku and more. Phone, desktop and Telegram, in Russian.",
             "genre": "Brain training, puzzle collection",
             "status": "Released · free",
             "description": [
-                "Izvilina (Russian for “brain fold”) is a brain trainer made of twelve short games. Each one takes a "
-                "couple of minutes and works on something different: mental arithmetic and comparing expressions, "
-                "memory for cells, shapes and routes, attention in a Schulte table and a color-word test, and logic "
-                "with number series, balance puzzles and trick riddles.",
+                "Izvilina (Russian for “brain fold”) is a brain trainer made of short games, and the collection keeps growing. Each one takes a "
+                "couple of minutes and works on something different: mental arithmetic, chains of operations and comparing expressions, "
+                "memory for cells, shapes, pairs and routes, attention in a Schulte table, a color-word test and an arrows test, and logic "
+                "with number series, balance puzzles, mini sudoku and trick riddles.",
                 "The rules are taught by Buntik, a square straight-A student in glasses, together with his restless "
                 "friend Pixel. The first time you open a game, Buntik runs a practice round: he highlights where to "
                 "tap, cheers for right answers and gives hints when something goes wrong.",
@@ -853,7 +854,8 @@ PROJECTS = [
                 "equally well on iPhone, Android and desktop and can be installed to the home screen.",
             ],
             "features": [
-                "12 games: arithmetic, memory, attention and logic, three in each",
+                "Games for arithmetic, memory, attention and logic, with new ones added over time",
+                "Shared progress across devices and in the Telegram bot, no sign-up",
                 "Interactive tutorials with Buntik the mascot",
                 "Daily challenge, achievements, personal bests and streaks",
                 "A profile that maps your strengths",
@@ -865,8 +867,8 @@ PROJECTS = [
                          "Schulte table online", "logic puzzles online", "brain teasers"],
         },
         "note": {
-            "ru": "Прогресс хранится только в вашем браузере — регистрация не нужна.",
-            "en": "The game is in Russian for now. Progress is stored only in your browser, no sign-up needed.",
+            "ru": "Регистрация не нужна: прогресс хранится в браузере, а по желанию — синхронизируется между устройствами по секретному коду.",
+            "en": "The game is in Russian for now. No sign-up: progress lives in your browser and can optionally sync across devices with a secret code.",
         },
         "links": [
             {"id": "play", "ru": "Играть в браузере", "en": "Play in your browser",

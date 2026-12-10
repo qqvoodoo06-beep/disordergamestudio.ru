@@ -1,11 +1,11 @@
 {
  "": {
   "date": "2026-12-10",
-  "hash": "a8090e62cfadec3154dbef329d848058cf0055aa"
+  "hash": "18b8608c3db4dee1a82f307e806b2df7d74c1d17"
  },
  "en/": {
   "date": "2026-12-10",
-  "hash": "a8f2824ebd3b4fc83fef98770a8d31ca81fe848f"
+  "hash": "36a290bca400a2b2a5343214619008288a6e977b"
  },
  "en/gameshelf/": {
   "date": "2026-12-10",
@@ -21,7 +21,7 @@
  },
  "en/izvilina/": {
   "date": "2026-12-10",
-  "hash": "d6d7802b15fc4b19cb29b4e80e9bd29b23ce0274"
+  "hash": "65ecf4861c54ec9dc2ed55b0b2133c9cdce10637"
  },
  "en/music-lotto/": {
   "date": "2026-12-10",
@@ -29,15 +29,15 @@
  },
  "en/pentomino/": {
   "date": "2026-12-10",
-  "hash": "44533641f4dca24012289545172e8aeff1f12118"
+  "hash": "431f748eec545a8c277ae309860db3bffe59f9bc"
  },
  "en/tidying-the-puzzle-gallery/": {
   "date": "2026-12-10",
-  "hash": "5b5789abd0069902fea02ea391859836789740dd"
+  "hash": "6c4505a9180af1d66139b98fba8e97d38bc814d1"
  },
  "en/uprising-lands-of-the-red/": {
   "date": "2026-12-10",
-  "hash": "5d7b93d3c9118be4aa15c33bd457585bd4bf7343"
+  "hash": "11f08a1615ee35d69bad9f210b91e78f81315f16"
  },
  "gameshelf/": {
   "date": "2026-12-10",
@@ -53,7 +53,7 @@
  },
  "izvilina/": {
   "date": "2026-12-10",
-  "hash": "7a8306e18d1d895ef84530e797aee8debee56b0a"
+  "hash": "e4326968bc90977ac0ab6d22891ae4c564f46cbf"
  },
  "music-lotto/": {
   "date": "2026-12-10",
@@ -61,14 +61,14 @@
  },
  "pentomino/": {
   "date": "2026-12-10",
-  "hash": "c1cfed4bcfcad7dde4423628789101ab52974cf7"
+  "hash": "2ff4640544eb007e4f233527e5e7239f4d754d39"
  },
  "tidying-the-puzzle-gallery/": {
   "date": "2026-12-10",
-  "hash": "d8d7dc910dd06d8633eb9bafd153a7b3d2bbf3c9"
+  "hash": "f1e9c889673f3868d3f7987ad888b2ec7bafb57d"
  },
  "uprising-lands-of-the-red/": {
   "date": "2026-12-10",
-  "hash": "c2e47e24edd124fb3b0d0551f0e8e0208362267a"
+  "hash": "d87c463d84024ab1304edd3e049951d0dc871f0b"
  }
 }
