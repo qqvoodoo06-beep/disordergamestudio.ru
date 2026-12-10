@@ -10,7 +10,7 @@
   // ---------- настройки (заполняются после развёртывания облака и бота) ----------
   const CONFIG = {
     api: 'https://izvilina-sync.izvilina-cloud.workers.dev',   // облако на Cloudflare (папка izvilina-cloud)
-    bot: '',                 // имя Telegram-бота без @, например izvilina_bot
+    bot: 'izvilina_games_bot',   // Telegram-бот (без @), настроен скриптом izvilina-cloud/setup-bot.ps1
     site: 'https://disordergamestudio.ru/izvilina/play/',
   };
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
