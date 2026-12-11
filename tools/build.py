@@ -271,6 +271,27 @@ def mida_tag(here: str) -> str:
             f'data-server="{esc(MIDA)}" defer></script>\n')
 
 
+def mida_projects() -> str:
+    """Проекты для карточек в чате Миды: виджет ищет их названия в ответах и показывает карточку
+    с обложкой и главной кнопкой проекта («Играть», «Скачать», «Следить»)."""
+    labels = {"play": ("Играть", "Play"), "free": ("Скачать", "Download"), "soon": ("Следить", "Follow")}
+    items = []
+    for p in data.PROJECTS:
+        primary = next((l for l in p["links"] if l.get("primary")), p["links"][0])
+        target = primary["url"]
+        internal = target.startswith(SITE)
+        if internal:
+            target = target[len(SITE):] or "/"
+        item = {"slug": p["slug"], "accent": p["accent"], "url": target, "external": not internal,
+                "names": sorted({p[lang][key] for lang in LANGS for key in ("title", "short_title")})}
+        for lang, label in zip(("ru", "en"), labels.get(p["badge"], ("Подробнее", "Details"))):
+            cover = min(MEDIA["projects"][p["slug"]]["cover"][lang], key=lambda s: s["w"])
+            item[lang] = {"title": p[lang]["title"], "tagline": p[lang]["tagline"], "action": label,
+                          "page": "/" + page_path(lang, p["slug"]), "cover": "/" + cover["src"]}
+        items.append(item)
+    return json.dumps(items, ensure_ascii=False, separators=(",", ":"))
+
+
 def platforms_text(project: dict, lang: str) -> str:
     text = ", ".join(T[lang]["platform"].get(p, p) for p in project["platforms"])
     return text[:1].upper() + text[1:]
@@ -623,12 +644,16 @@ def main() -> None:
     CSS_VERSION = hashlib.sha1((css + js).encode()).hexdigest()[:8]
     write("assets/site.css", css)
     write("assets/site.js", js)
-    if MIDA:  # чат-маскот: виджет кладём рядом с site.js
+    if MIDA:  # чат-маскот: виджет и список проектов для карточек кладём рядом с site.js
         widget = (TOOLS / "mida-widget.js").read_text(encoding="utf-8")
-        MIDA_VERSION = hashlib.sha1(widget.encode()).hexdigest()[:8]
+        projects = mida_projects()
+        MIDA_VERSION = hashlib.sha1((widget + projects).encode()).hexdigest()[:8]
         write("assets/mida-widget.js", widget)
-    elif (DOCS / "assets" / "mida-widget.js").exists():
-        (DOCS / "assets" / "mida-widget.js").unlink()
+        write("assets/mida-projects.json", projects)
+    else:
+        for name in ("mida-widget.js", "mida-projects.json"):
+            if (DOCS / "assets" / name).exists():
+                (DOCS / "assets" / name).unlink()
     if LASTMOD_FILE.exists():
         LASTMOD_DB.update(json.loads(LASTMOD_FILE.read_text(encoding="utf-8")))
     for lang in LANGS:
