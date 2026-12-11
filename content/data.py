@@ -791,6 +791,7 @@ PROJECTS = [
         "slug": "izvilina",
         "kind": "game",
         "accent": "#a855f7",
+        "made_with": "Claude Opus 5.5",  # в шапке страницы рядом с логотипом: «× Claude Opus 5.5»
         "badge": "play",
         "platforms": ["Browser", "Mobile"],
         "engine": "JavaScript, HTML5, SVG",

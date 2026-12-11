@@ -211,16 +211,20 @@ def head(lang: str, here: str, title: str, description: str, og: dict, ld: list[
 </head>"""
 
 
-def header(lang: str, here: str) -> str:
+def header(lang: str, here: str, made_with: str | None = None) -> str:
     t = T[lang]
     home = rel(here, page_path(lang)) or "./"
     alt_path = re.sub(r"^en/", "", here) if lang == "en" else "en/" + here
     other = "en" if lang == "ru" else "ru"
+    brand = f"""<a class="brand" href="{home}" aria-label="Disorder Game Studio — {t['home']}">{LOGO_INLINE}<span>GAME STUDIO</span></a>"""
+    if made_with:  # соавтор проекта рядом с логотипом: «DISORDER GAME STUDIO × Claude Opus 5.5»
+        brand = (f'<div class="brand-pair">{brand}<span class="made-with">'
+                 f'<span class="x" aria-hidden="true">×</span> {esc(made_with)}</span></div>')
     return f"""<body>
 <a class="skip" href="#main">{t['skip']}</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="{home}" aria-label="Disorder Game Studio — {t['home']}">{LOGO_INLINE}<span>GAME STUDIO</span></a>
+    {brand}
     <nav class="nav" aria-label="{t['menu']}">
       <a href="{home}#projects">{t['projects']}</a>
       <a class="more-link" href="{home}#about">{t['about']}</a>
@@ -533,7 +537,7 @@ def project_page(project: dict, lang: str) -> str:
 </main>"""
     return (head(lang, here, text["seo_title"], text["seo_description"], media["og"][lang],
                  project_ld(project, lang, here), og_type="website", preload=preload)
-            + header(lang, here) + body + footer(lang, here))
+            + header(lang, here, project.get("made_with")) + body + footer(lang, here))
 
 
 # --------------------------------------------------------------------------- служебные файлы
