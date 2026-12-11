@@ -12,6 +12,10 @@ GOOGLE_VERIFICATION = ""
 # Ключ IndexNow: build.py кладёт его в корень сайта файлом <ключ>.txt, tools/indexnow.py отправляет с ним
 # новые и изменённые страницы в Яндекс. Ключ не секретный — поисковик сам скачивает этот файл для проверки
 INDEXNOW_KEY = "46bb65e3888661ee18cdb21514bebac3"
+# Мида — нейросеть-маскот, чат в углу каждой страницы. Здесь адрес её Worker'а в Cloudflare,
+# например "https://mida-mascot.<поддомен>.workers.dev". Пусто — чата на сайте нет.
+# Исходники Миды: G:\Новая папка\mida\mascot (виджет копируется оттуда в tools/mida-widget.js)
+MIDA_SERVER = "https://mida-mascot.izvilina-cloud.workers.dev"
 
 STUDIO = {
     "name": "Disorder Game Studio",

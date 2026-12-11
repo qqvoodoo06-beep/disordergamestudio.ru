@@ -23,6 +23,7 @@ data = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(data)
 MEDIA = json.loads((ROOT / "content" / "media.json").read_text(encoding="utf-8"))
 SITE = data.SITE_URL.rstrip("/")
+MIDA = getattr(data, "MIDA_SERVER", "").rstrip("/")   # чат-маскот Мида; пусто — без чата
 STUDIO = data.STUDIO
 TODAY = date.today().isoformat()
 
@@ -256,9 +257,18 @@ def footer(lang: str, here: str) -> str:
   </div>
 </footer>
 <script src="{rel(here, 'assets/site.js')}?v={CSS_VERSION}" defer></script>
-</body>
+{mida_tag(here)}</body>
 </html>
 """
+
+
+def mida_tag(here: str) -> str:
+    """Чат с Мидой: файл виджета лежит на самом сайте, а с Cloudflare идут только ответы
+    (в России Cloudflare бывает замедлен, а маленькие ответы проходят и так)."""
+    if not MIDA:
+        return ""
+    return (f'<script src="{rel(here, "assets/mida-widget.js")}?v={MIDA_VERSION}" '
+            f'data-server="{esc(MIDA)}" defer></script>\n')
 
 
 def platforms_text(project: dict, lang: str) -> str:
@@ -605,7 +615,7 @@ def write_page(path: str, content: str) -> None:
 
 
 def main() -> None:
-    global CSS_VERSION
+    global CSS_VERSION, MIDA_VERSION
     # Ссылки canonical/hreflang/sitemap строятся от корня адреса: сайт должен открываться с корня домена
     if urlparse(SITE).path not in ("", "/"):
         raise SystemExit("SITE_URL должен быть корнем домена: репозиторий <ник>.github.io или свой домен")
@@ -613,6 +623,12 @@ def main() -> None:
     CSS_VERSION = hashlib.sha1((css + js).encode()).hexdigest()[:8]
     write("assets/site.css", css)
     write("assets/site.js", js)
+    if MIDA:  # чат-маскот: виджет кладём рядом с site.js
+        widget = (TOOLS / "mida-widget.js").read_text(encoding="utf-8")
+        MIDA_VERSION = hashlib.sha1(widget.encode()).hexdigest()[:8]
+        write("assets/mida-widget.js", widget)
+    elif (DOCS / "assets" / "mida-widget.js").exists():
+        (DOCS / "assets" / "mida-widget.js").unlink()
     if LASTMOD_FILE.exists():
         LASTMOD_DB.update(json.loads(LASTMOD_FILE.read_text(encoding="utf-8")))
     for lang in LANGS:
@@ -647,6 +663,7 @@ def main() -> None:
 
 
 CSS_VERSION = "dev"
+MIDA_VERSION = "dev"
 LASTMOD_FILE = ROOT / "content" / "lastmod.json"
 LASTMOD_DB: dict = {}
 LASTMOD: dict = {}
